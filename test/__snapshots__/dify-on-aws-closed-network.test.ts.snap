@@ -1243,6 +1243,10 @@ exports[`Snapshot test 1`] = `
                   ],
                 },
               },
+              {
+                "Name": "SERVER_WORKER_CONNECTIONS",
+                "Value": "100",
+              },
             ],
             "Essential": true,
             "HealthCheck": {

@@ -172,6 +172,9 @@ export class ApiService extends Construct {
         // used for Dify Extension endpoint URLs
         ENDPOINT_URL_TEMPLATE: `${alb.url}/e/{hook_id}`,
 
+        // The maximum number of concurrent connections the gunicorn worker accepts.
+        SERVER_WORKER_CONNECTIONS: '100',
+
         ...(email
           ? {
               MAIL_TYPE: 'smtp',
