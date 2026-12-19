@@ -513,7 +513,7 @@ exports[`Snapshot test (with NAT instance) 1`] = `
         "ListenerArn": {
           "Ref": "AlbListener318AEEBA",
         },
-        "Priority": 1,
+        "Priority": 101,
       },
       "Type": "AWS::ElasticLoadBalancingV2::ListenerRule",
     },
@@ -544,7 +544,7 @@ exports[`Snapshot test (with NAT instance) 1`] = `
         "ListenerArn": {
           "Ref": "AlbListener318AEEBA",
         },
-        "Priority": 2,
+        "Priority": 102,
       },
       "Type": "AWS::ElasticLoadBalancingV2::ListenerRule",
     },
@@ -572,7 +572,7 @@ exports[`Snapshot test (with NAT instance) 1`] = `
         "ListenerArn": {
           "Ref": "AlbListener318AEEBA",
         },
-        "Priority": 3,
+        "Priority": 201,
       },
       "Type": "AWS::ElasticLoadBalancingV2::ListenerRule",
     },
@@ -599,7 +599,7 @@ exports[`Snapshot test (with NAT instance) 1`] = `
         "ListenerArn": {
           "Ref": "AlbListener318AEEBA",
         },
-        "Priority": 4,
+        "Priority": 301,
       },
       "Type": "AWS::ElasticLoadBalancingV2::ListenerRule",
     },
