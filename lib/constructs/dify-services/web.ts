@@ -112,6 +112,6 @@ export class WebService extends Construct {
       minHealthyPercent: 100,
     });
 
-    alb.addEcsService('Web', this.service, port, '/', ['/*']);
+    alb.addEcsService('Web', this.service, port, '/', ['/*'], 301);
   }
 }
