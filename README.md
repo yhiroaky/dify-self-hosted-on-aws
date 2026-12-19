@@ -58,6 +58,11 @@ DifyOnAwsStack.DifyUrl = https://dify.example.com
 
 You can open the URL with a browser and get started!
 
+> [!NOTE]
+> The server side of the Dify web container calls the API directly inside the VPC, using an AWS Cloud Map private DNS name such as `api.difyonawsstack-543bea8f.internal` (the part after `api.` is derived from the stack name). These calls do not go through the ALB, CloudFront or the NAT, so `allowedIPv4Cidrs` does not need to include any address of the VPC. If you set `SERVER_CONSOLE_API_URL` for web in `additionalEnvironmentVariables`, this project does not set the Cloud Map URL, and you need to make sure that the web tasks can reach the URL you set (for example, allow the public IPs of the NAT if it is the public URL with an IP restriction).
+>
+> If you import an existing VPC (`vpcId`), DNS resolution and DNS hostnames (`enableDnsSupport` and `enableDnsHostnames`) must be enabled in the VPC. If the VPC uses a custom DNS server (via a DHCP option set), forward the queries to the Amazon-provided DNS server (the VPC CIDR base plus two), otherwise the private DNS name cannot be resolved. See [Considerations when working with a private hosted zone](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zone-private-considerations.html).
+
 ### Deploy from CloudShell
 
 You can use a dedicated script that works even in an environment with limited storage space such as [AWS CloudShell](https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html).
@@ -181,6 +186,7 @@ To deploy on a closed network, please follow the steps below:
 4. If you are using an existing VPC (`vpcId` property), make sure the required VPC endpoints are provisioned before deployment.
     * See [`vpc-endpoints.ts`](lib/constructs/vpc-endpoints.ts) for the list of required VPC endpoints.
     * If you let CDK create a VPC (by setting `vpcIsolated: true`), all the endpoints are created automatically.
+    * No additional VPC endpoint is required for the Cloud Map private DNS name used by the web container to call the API.
 5. Deploy the CDK project following the [Deploy](#deploy) section.
 6. After the deployment, please configure Bedrock in Dify with the same AWS region as your VPC (see [setup section](#setup-dify-to-use-bedrock))
     * This is **only required** if Bedrock API in other regions are not accessible from your vpc subnets.
@@ -256,11 +262,19 @@ export const props: EnvironmentProps = {
 4. Deploy the stack by `cdk deploy` command.
 5. Now you can [import data from Notion](https://docs.dify.ai/guides/knowledge-base/create-knowledge-and-upload-documents/1.-import-text-data/1.1-import-data-from-notion).
 
+### Use difyctl
+
+[difyctl](https://github.com/langgenius/dify/tree/main/cli) calls the `/openapi/v1` endpoints of the API, which are disabled by default. To enable them, set `OPENAPI_ENABLED` to `true` for `api` in `additionalEnvironmentVariables`. difyctl accepts only an `https://` server URL, so use CloudFront (the default) or `domainName`.
+
 ### Setup Email (SMTP) for user invitation
 
 You can let Dify send emails to invite new users or reset passwords. To enable the feature, set `setupEmail` and `domainName` property in `bin/cdk.ts`. Note that you can only configure one email server (Amazon SES Identity) per `domainName` property.
 
 After a successful deployment, you have to move out from SES sandbox to send emails to non-verified addresses and domains. Please refer to the document for more details: [Request production access (Moving out of the Amazon SES sandbox)](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html)
+
+### Upgrading from Dify 1.13 to 1.18
+
+See [Upgrading from Dify 1.13 to 1.18](docs/upgrade-1.13-to-1.18.md). It also describes how to enable Dify Agent.
 
 ### Running commands in Dify container
 
