@@ -871,7 +871,7 @@ exports[`Snapshot test 1`] = `
         },
         "EnableECSManagedTags": false,
         "EnableExecuteCommand": true,
-        "HealthCheckGracePeriodSeconds": 60,
+        "HealthCheckGracePeriodSeconds": 300,
         "LoadBalancers": [
           {
             "ContainerName": "Main",
