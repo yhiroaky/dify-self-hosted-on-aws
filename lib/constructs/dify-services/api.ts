@@ -475,6 +475,8 @@ export class ApiService extends Construct {
       ],
       enableExecuteCommand: true,
       minHealthyPercent: 100,
+      // give the task time to finish the startup (including the database migration) before the ALB health check counts
+      healthCheckGracePeriod: Duration.seconds(300),
       // register the service in the default Cloud Map namespace of the cluster (A record, multivalue)
       cloudMapOptions: { name: 'api', dnsTtl: Duration.seconds(10) },
       // desiredCount: 3, // set this for scaling out (default: 1)
