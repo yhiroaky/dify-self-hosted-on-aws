@@ -929,6 +929,36 @@ exports[`Snapshot test (with CloudFront) 2`] = `
       },
       "Type": "AWS::ElasticLoadBalancingV2::ListenerRule",
     },
+    "AlbListenerApi2RuleE40D9C7D": {
+      "Properties": {
+        "Actions": [
+          {
+            "TargetGroupArn": {
+              "Ref": "AlbApiTargetGroupInternal2EB9930E",
+            },
+            "Type": "forward",
+          },
+        ],
+        "Conditions": [
+          {
+            "Field": "path-pattern",
+            "PathPatternConfig": {
+              "Values": [
+                "/mcp",
+                "/openapi",
+                "/mcp/*",
+                "/openapi/*",
+              ],
+            },
+          },
+        ],
+        "ListenerArn": {
+          "Ref": "AlbListener318AEEBA",
+        },
+        "Priority": 103,
+      },
+      "Type": "AWS::ElasticLoadBalancingV2::ListenerRule",
+    },
     "AlbListenerExtension0Rule76BF40E2": {
       "Properties": {
         "Actions": [
@@ -1263,6 +1293,7 @@ exports[`Snapshot test (with CloudFront) 2`] = `
       "DependsOn": [
         "AlbListenerApi0Rule033B7A48",
         "AlbListenerApi1RuleDF535F10",
+        "AlbListenerApi2RuleE40D9C7D",
         "AlbListenerExtension0Rule76BF40E2",
         "ApiServiceTaskTaskRoleDefaultPolicy982AD2DC",
         "ApiServiceTaskTaskRole06F87EBE",
