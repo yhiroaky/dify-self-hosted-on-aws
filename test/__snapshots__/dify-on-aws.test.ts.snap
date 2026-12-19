@@ -1067,6 +1067,26 @@ exports[`Snapshot test 1`] = `
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
+    "ApiServiceInnerApiKey9C4C7F0B": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "GenerateSecretString": {
+          "PasswordLength": 42,
+        },
+      },
+      "Type": "AWS::SecretsManager::Secret",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "ApiServicePluginDaemonKeyE432133F": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "GenerateSecretString": {
+          "PasswordLength": 42,
+        },
+      },
+      "Type": "AWS::SecretsManager::Secret",
+      "UpdateReplacePolicy": "Delete",
+    },
     "ApiServiceTask878B1807": {
       "Properties": {
         "ContainerDefinitions": [
@@ -1381,13 +1401,13 @@ exports[`Snapshot test 1`] = `
               {
                 "Name": "INNER_API_KEY_FOR_PLUGIN",
                 "ValueFrom": {
-                  "Ref": "ApiServiceEncryptionSecretF73F9ECD",
+                  "Ref": "ApiServiceInnerApiKey9C4C7F0B",
                 },
               },
               {
                 "Name": "PLUGIN_DAEMON_KEY",
                 "ValueFrom": {
-                  "Ref": "ApiServiceEncryptionSecretF73F9ECD",
+                  "Ref": "ApiServicePluginDaemonKeyE432133F",
                 },
               },
               {
@@ -1693,7 +1713,7 @@ exports[`Snapshot test 1`] = `
               {
                 "Name": "PLUGIN_DAEMON_KEY",
                 "ValueFrom": {
-                  "Ref": "ApiServiceEncryptionSecretF73F9ECD",
+                  "Ref": "ApiServicePluginDaemonKeyE432133F",
                 },
               },
               {
@@ -2125,13 +2145,13 @@ exports[`Snapshot test 1`] = `
               {
                 "Name": "DIFY_INNER_API_KEY",
                 "ValueFrom": {
-                  "Ref": "ApiServiceEncryptionSecretF73F9ECD",
+                  "Ref": "ApiServiceInnerApiKey9C4C7F0B",
                 },
               },
               {
                 "Name": "SERVER_KEY",
                 "ValueFrom": {
-                  "Ref": "ApiServiceEncryptionSecretF73F9ECD",
+                  "Ref": "ApiServicePluginDaemonKeyE432133F",
                 },
               },
             ],
@@ -2269,6 +2289,26 @@ exports[`Snapshot test 1`] = `
               "Effect": "Allow",
               "Resource": {
                 "Ref": "ApiServiceEncryptionSecretF73F9ECD",
+              },
+            },
+            {
+              "Action": [
+                "secretsmanager:GetSecretValue",
+                "secretsmanager:DescribeSecret",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "ApiServiceInnerApiKey9C4C7F0B",
+              },
+            },
+            {
+              "Action": [
+                "secretsmanager:GetSecretValue",
+                "secretsmanager:DescribeSecret",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "ApiServicePluginDaemonKeyE432133F",
               },
             },
             {

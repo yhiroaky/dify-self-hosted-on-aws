@@ -58,6 +58,10 @@ export class ApiService extends Construct {
   /** URL of the api through the Cloud Map private DNS namespace of the cluster. Only reachable inside the VPC. */
   public readonly internalUrl: string;
   public readonly service: ecs.FargateService;
+  /** Key shared by api (INNER_API_KEY_FOR_PLUGIN) and its callers of the inner API (plugin-daemon, agent_backend). */
+  public readonly innerApiKey: Secret;
+  /** Key shared by api (PLUGIN_DAEMON_KEY) and plugin-daemon (SERVER_KEY) and its callers (agent_backend). */
+  public readonly pluginDaemonKey: Secret;
   private readonly port = 5001;
 
   /** Allow the peer (e.g. the web service) to reach the api container directly. */
@@ -87,6 +91,17 @@ export class ApiService extends Construct {
     });
 
     const encryptionSecret = new Secret(this, 'EncryptionSecret', {
+      generateSecretString: {
+        passwordLength: 42,
+      },
+    });
+    // keys that are not SECRET_KEY, so that the callers of the inner API and plugin-daemon do not need SECRET_KEY
+    this.innerApiKey = new Secret(this, 'InnerApiKey', {
+      generateSecretString: {
+        passwordLength: 42,
+      },
+    });
+    this.pluginDaemonKey = new Secret(this, 'PluginDaemonKey', {
       generateSecretString: {
         passwordLength: 42,
       },
@@ -188,8 +203,8 @@ export class ApiService extends Construct {
         CELERY_BROKER_URL: ecs.Secret.fromSsmParameter(redis.brokerUrl),
         SECRET_KEY: ecs.Secret.fromSecretsManager(encryptionSecret),
         CODE_EXECUTION_API_KEY: ecs.Secret.fromSecretsManager(encryptionSecret), // is it ok to reuse this?
-        INNER_API_KEY_FOR_PLUGIN: ecs.Secret.fromSecretsManager(encryptionSecret), // is it ok to reuse this?
-        PLUGIN_DAEMON_KEY: ecs.Secret.fromSecretsManager(encryptionSecret), // is it ok to reuse this?
+        INNER_API_KEY_FOR_PLUGIN: ecs.Secret.fromSecretsManager(this.innerApiKey),
+        PLUGIN_DAEMON_KEY: ecs.Secret.fromSecretsManager(this.pluginDaemonKey),
         ...(email
           ? {
               SMTP_USERNAME: ecs.Secret.fromSecretsManager(email.smtpCredentials, 'username'),
@@ -281,7 +296,7 @@ export class ApiService extends Construct {
         CELERY_BROKER_URL: ecs.Secret.fromSsmParameter(redis.brokerUrl),
         SECRET_KEY: ecs.Secret.fromSecretsManager(encryptionSecret),
         CODE_EXECUTION_API_KEY: ecs.Secret.fromSecretsManager(encryptionSecret),
-        PLUGIN_DAEMON_KEY: ecs.Secret.fromSecretsManager(encryptionSecret),
+        PLUGIN_DAEMON_KEY: ecs.Secret.fromSecretsManager(this.pluginDaemonKey),
         ...(email
           ? {
               SMTP_USERNAME: ecs.Secret.fromSecretsManager(email.smtpCredentials, 'username'),
@@ -400,8 +415,8 @@ export class ApiService extends Construct {
         PGVECTOR_PASSWORD: ecs.Secret.fromSecretsManager(postgres.secret, 'password'),
         REDIS_PASSWORD: ecs.Secret.fromSecretsManager(redis.secret),
         CELERY_BROKER_URL: ecs.Secret.fromSsmParameter(redis.brokerUrl),
-        DIFY_INNER_API_KEY: ecs.Secret.fromSecretsManager(encryptionSecret), // is it ok to reuse this?
-        SERVER_KEY: ecs.Secret.fromSecretsManager(encryptionSecret), // is it ok to reuse this?
+        DIFY_INNER_API_KEY: ecs.Secret.fromSecretsManager(this.innerApiKey),
+        SERVER_KEY: ecs.Secret.fromSecretsManager(this.pluginDaemonKey),
       },
       logging: ecs.LogDriver.awsLogs({
         streamPrefix: 'log',
