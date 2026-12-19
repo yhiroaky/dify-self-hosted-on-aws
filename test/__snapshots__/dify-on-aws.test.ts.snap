@@ -1212,6 +1212,10 @@ exports[`Snapshot test 1`] = `
                 "Value": "https://dify.example.com/e/{hook_id}",
               },
               {
+                "Name": "SERVER_WORKER_CONNECTIONS",
+                "Value": "100",
+              },
+              {
                 "Name": "ALL",
                 "Value": "foo",
               },
