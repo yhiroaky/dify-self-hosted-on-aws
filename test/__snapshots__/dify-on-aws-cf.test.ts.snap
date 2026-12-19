@@ -1225,6 +1225,40 @@ exports[`Snapshot test (with CloudFront) 2`] = `
       "Type": "AWS::SecretsManager::Secret",
       "UpdateReplacePolicy": "Delete",
     },
+    "ApiServiceFargateServiceCloudmapService27F89EE8": {
+      "DependsOn": [
+        "ApiServiceTaskTaskRoleDefaultPolicy982AD2DC",
+        "ApiServiceTaskTaskRole06F87EBE",
+      ],
+      "Properties": {
+        "DnsConfig": {
+          "DnsRecords": [
+            {
+              "TTL": 10,
+              "Type": "A",
+            },
+          ],
+          "NamespaceId": {
+            "Fn::GetAtt": [
+              "ClusterDefaultServiceDiscoveryNamespaceC336F9B4",
+              "Id",
+            ],
+          },
+          "RoutingPolicy": "MULTIVALUE",
+        },
+        "HealthCheckCustomConfig": {
+          "FailureThreshold": 1,
+        },
+        "Name": "api",
+        "NamespaceId": {
+          "Fn::GetAtt": [
+            "ClusterDefaultServiceDiscoveryNamespaceC336F9B4",
+            "Id",
+          ],
+        },
+      },
+      "Type": "AWS::ServiceDiscovery::Service",
+    },
     "ApiServiceFargateServiceE4EA9E4E": {
       "DependsOn": [
         "AlbListenerApi0Rule033B7A48",
@@ -1296,6 +1330,16 @@ exports[`Snapshot test (with CloudFront) 2`] = `
             ],
           },
         },
+        "ServiceRegistries": [
+          {
+            "RegistryArn": {
+              "Fn::GetAtt": [
+                "ApiServiceFargateServiceCloudmapService27F89EE8",
+                "Arn",
+              ],
+            },
+          },
+        ],
         "TaskDefinition": {
           "Ref": "ApiServiceTask878B1807",
         },
@@ -1369,6 +1413,31 @@ exports[`Snapshot test (with CloudFront) 2`] = `
           ],
         },
         "ToPort": 5002,
+      },
+      "Type": "AWS::EC2::SecurityGroupIngress",
+    },
+    "ApiServiceFargateServiceSecurityGroupfromTestStackWebServiceFargateServiceSecurityGroup424456D0500160315050": {
+      "DependsOn": [
+        "ApiServiceTaskTaskRoleDefaultPolicy982AD2DC",
+        "ApiServiceTaskTaskRole06F87EBE",
+      ],
+      "Properties": {
+        "Description": "from TestStackWebServiceFargateServiceSecurityGroup424456D0:5001",
+        "FromPort": 5001,
+        "GroupId": {
+          "Fn::GetAtt": [
+            "ApiServiceFargateServiceSecurityGroupE31C96C6",
+            "GroupId",
+          ],
+        },
+        "IpProtocol": "tcp",
+        "SourceSecurityGroupId": {
+          "Fn::GetAtt": [
+            "WebServiceFargateServiceSecurityGroup60FE78D6",
+            "GroupId",
+          ],
+        },
+        "ToPort": 5001,
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
@@ -2814,6 +2883,15 @@ exports[`Snapshot test (with CloudFront) 2`] = `
       "Type": "AWS::Logs::LogGroup",
       "UpdateReplacePolicy": "Retain",
     },
+    "ClusterDefaultServiceDiscoveryNamespaceC336F9B4": {
+      "Properties": {
+        "Name": "teststack-e82b44c6.internal",
+        "Vpc": {
+          "Ref": "Vpc8378EB38",
+        },
+      },
+      "Type": "AWS::ServiceDiscovery::PrivateDnsNamespace",
+    },
     "ClusterEB0386A7": {
       "Properties": {
         "ClusterSettings": [
@@ -4250,6 +4328,12 @@ exports[`Snapshot test (with CloudFront) 2`] = `
     "WebServiceFargateService5BB9529D": {
       "DependsOn": [
         "AlbListenerWeb0RuleE10BEE0F",
+        "ApiServiceFargateServiceCloudmapService27F89EE8",
+        "ApiServiceFargateServiceSecurityGroupfromTestStackAlbSecurityGroup8A47F1DC5001CFAD1D48",
+        "ApiServiceFargateServiceSecurityGroupfromTestStackAlbSecurityGroup8A47F1DC5002033681A8",
+        "ApiServiceFargateServiceSecurityGroupfromTestStackWebServiceFargateServiceSecurityGroup424456D0500160315050",
+        "ApiServiceFargateServiceSecurityGroupE31C96C6",
+        "ApiServiceFargateServiceE4EA9E4E",
         "WebServiceTaskTaskRoleDefaultPolicyC2E32007",
         "WebServiceTaskTaskRole22AA8FAB",
       ],
@@ -4426,6 +4510,10 @@ exports[`Snapshot test (with CloudFront) 2`] = `
               {
                 "Name": "APP_API_URL",
                 "Value": "https://dify.example.com",
+              },
+              {
+                "Name": "SERVER_CONSOLE_API_URL",
+                "Value": "http://api.teststack-e82b44c6.internal:5001",
               },
               {
                 "Name": "HOSTNAME",

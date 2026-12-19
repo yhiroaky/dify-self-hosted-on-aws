@@ -2,6 +2,7 @@ import { CpuArchitecture, FargateTaskDefinition, ICluster } from 'aws-cdk-lib/aw
 import { Construct } from 'constructs';
 import { CfnOutput, Duration, Stack, aws_ecs as ecs } from 'aws-cdk-lib';
 import { Platform } from 'aws-cdk-lib/aws-ecr-assets';
+import { IConnectable, Port } from 'aws-cdk-lib/aws-ec2';
 import { AccessKey, ManagedPolicy, PolicyStatement, User } from 'aws-cdk-lib/aws-iam';
 import { Postgres } from '../postgres';
 import { Redis } from '../redis';
@@ -54,11 +55,21 @@ export interface ApiServiceProps {
 }
 
 export class ApiService extends Construct {
+  /** URL of the api through the Cloud Map private DNS namespace of the cluster. Only reachable inside the VPC. */
+  public readonly internalUrl: string;
+  public readonly service: ecs.FargateService;
+  private readonly port = 5001;
+
+  /** Allow the peer (e.g. the web service) to reach the api container directly. */
+  public allowFrom(peer: IConnectable) {
+    this.service.connections.allowFrom(peer, Port.tcp(this.port));
+  }
+
   constructor(scope: Construct, id: string, props: ApiServiceProps) {
     super(scope, id);
 
     const { cluster, alb, postgres, redis, storageBucket, email, debug = false, customRepository } = props;
-    const port = 5001;
+    const port = this.port;
     const pluginDaemonPort = 5002;
     const volumeName = 'sandbox';
 
@@ -446,8 +457,12 @@ export class ApiService extends Construct {
       ],
       enableExecuteCommand: true,
       minHealthyPercent: 100,
+      // register the service in the default Cloud Map namespace of the cluster (A record, multivalue)
+      cloudMapOptions: { name: 'api', dnsTtl: Duration.seconds(10) },
       // desiredCount: 3, // set this for scaling out (default: 1)
     });
+    this.service = service;
+    this.internalUrl = `http://api.${cluster.defaultCloudMapNamespace!.namespaceName}:${port}`;
 
     postgres.connections.allowDefaultPortFrom(service);
     redis.connections.allowDefaultPortFrom(service);
