@@ -311,6 +311,8 @@ npx cdk destroy --force
 
 If you set `customEcrRepositoryName` and have run the `copy-to-ecr.ts` script, please remove the container repository and images in it manually.
 
+If you deployed with `simple-deploy.sh`, also delete the `DifySimpleDeployStack` stack. It contains a CodeBuild project that runs with `AdministratorAccess`.
+
 ## Cost
 
 The following table provides a sample cost breakdown for deploying this system in the us-east-1 (N. Virginia) region for one month (when deployed using less expensive configuration).
