@@ -51,6 +51,8 @@ async def validate_token(authorization: Optional[str] = Header(None)):
 @app.post("/retrieval")
 async def retrieve(req: RetrievalRequest, token: str = Depends(validate_token)):
     logger.info(f"Received request: {req}")
+    if req.knowledge_id == "":
+        return {"records": []}
     result = ExternalDatasetService.knowledge_retrieval(
         req.retrieval_setting, req.query, req.knowledge_id
     )

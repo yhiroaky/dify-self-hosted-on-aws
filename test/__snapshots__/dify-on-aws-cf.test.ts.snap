@@ -2568,7 +2568,7 @@ exports[`Snapshot test (with CloudFront) 2`] = `
             ],
             "Essential": true,
             "Image": {
-              "Fn::Sub": "123456789012.dkr.ecr.us-west-2.\${AWS::URLSuffix}/cdk-hnb659fds-container-assets-123456789012-us-west-2:b2246c481a45354c321c0e9e8010045b717fca811a1f5d535195184720b55e23",
+              "Fn::Sub": "123456789012.dkr.ecr.us-west-2.\${AWS::URLSuffix}/cdk-hnb659fds-container-assets-123456789012-us-west-2:16883b7d2a0a541df62c61f211e38a00aa51c79103ed6933e3d45954d8e578e8",
             },
             "LogConfiguration": {
               "LogDriver": "awslogs",
