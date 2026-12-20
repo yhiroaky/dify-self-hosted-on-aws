@@ -54,5 +54,5 @@ async def retrieve(req: RetrievalRequest, token: str = Depends(validate_token)):
     result = ExternalDatasetService.knowledge_retrieval(
         req.retrieval_setting, req.query, req.knowledge_id
     )
-    logger.info(f"Returning result: {result}")
+    logger.info(f"Returning {len(result['records'])} records")
     return result
